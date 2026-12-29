@@ -112,7 +112,14 @@ func BuildTree(scheme string, resources []mcpclient.Resource, templates []mcpcli
 					remaining := parts[i+1:]
 					registerTemplateTail(node, remaining, t.URITemplate, scheme)
 				} else {
-					leafName := singularize(parts[i-1])
+					prior := ""
+					if i > 0 {
+						prior = parts[i-1]
+					}
+					leafName := singularize(prior)
+					if leafName == "" {
+						leafName = "value"
+					}
 					node.children["_template_leaf"] = &fsTree{
 						children: make(map[string]*fsTree),
 						uri:      t.URITemplate,
