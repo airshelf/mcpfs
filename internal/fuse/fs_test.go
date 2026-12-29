@@ -382,3 +382,30 @@ func TestCopyParamsNil(t *testing.T) {
 	}
 }
 
+
+func TestBuildTreeLeadingVariableTemplate(t *testing.T) {
+	templates := []mcpclient.ResourceTemplate{
+		{
+			URITemplate: "file://{path}",
+			Name:        "file",
+		},
+	}
+
+	root := BuildTree("file", nil, templates)
+	if root == nil {
+		t.Fatal("BuildTree returned nil")
+	}
+	if root.template != "file://{path}" {
+		t.Fatalf("root.template = %q, want %q", root.template, "file://{path}")
+	}
+	if root.param != "path" {
+		t.Fatalf("root.param = %q, want %q", root.param, "path")
+	}
+	leaf, ok := root.children["_template_leaf"]
+	if !ok {
+		t.Fatal("expected _template_leaf child on root")
+	}
+	if leaf.leafName != "value" {
+		t.Fatalf("leaf.leafName = %q, want %q", leaf.leafName, "value")
+	}
+}
